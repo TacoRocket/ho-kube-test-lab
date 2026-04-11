@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/tofuk8s.png" alt="Test Lab for HO-Kube logo" width="320" />
+</p>
+
 # Test Lab for HO-Kube
 
 This repo provides a disposable Kubernetes lab for trying and validating HO-Kube against live
