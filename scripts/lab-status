@@ -1,0 +1,29 @@
+#!/bin/sh
+
+set -eu
+
+. "$(dirname "$0")/common.sh"
+
+if ! kind_cluster_exists; then
+  printf 'Cluster is not present: %s\n' "$CLUSTER_NAME" >&2
+  exit 1
+fi
+
+ensure_kind_kubeconfig
+use_generated_kubeconfig
+
+kubectl cluster-info >/dev/null
+require_lab_namespaces
+wait_for_lab_readiness
+generate_viewpoint_kubeconfigs
+current_context=$(kubectl config current-context)
+node_count=$(kubectl get nodes --no-headers 2>/dev/null | wc -l | tr -d ' ')
+storefront_port=$(storefront_nodeport)
+
+printf 'Lab cluster is reachable.\n'
+printf 'Current context: %s\n' "$current_context"
+printf 'Visible nodes: %s\n' "$node_count"
+printf 'Storefront service type: NodePort\n'
+printf 'Storefront NodePort: %s\n' "$storefront_port"
+print_generated_paths
+printf 'Lab workloads and namespaces passed readiness checks.\n'

@@ -1,0 +1,16 @@
+#!/bin/sh
+
+set -eu
+
+. "$(dirname "$0")/common.sh"
+
+if kind_cluster_exists; then
+  kind delete cluster --name "$CLUSTER_NAME"
+else
+  printf 'Cluster already absent: %s\n' "$CLUSTER_NAME"
+fi
+
+rm -f "$KUBECONFIG_PATH" "$ADMIN_KUBECONFIG_PATH" "$DEV_KUBECONFIG_PATH" "$LOW_PRIV_KUBECONFIG_PATH"
+
+printf 'Lab teardown complete.\n'
+printf 'Generated kubeconfig removed: %s\n' "$KUBECONFIG_PATH"

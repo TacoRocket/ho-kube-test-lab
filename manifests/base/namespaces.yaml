@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: payments
+  labels:
+    ho-kube.lab/story: application
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ops
+  labels:
+    ho-kube.lab/story: operations
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shared-services
+  labels:
+    ho-kube.lab/story: shared

@@ -1,0 +1,17 @@
+#!/bin/sh
+
+set -eu
+
+. "$(dirname "$0")/common.sh"
+
+require_command docker
+require_command kind
+require_command kubectl
+
+if ! docker_is_running; then
+  printf 'Docker does not appear to be running.\n' >&2
+  exit 1
+fi
+
+printf 'Prerequisite check passed.\n'
+print_generated_paths

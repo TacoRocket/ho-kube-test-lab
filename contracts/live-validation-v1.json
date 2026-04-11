@@ -1,0 +1,199 @@
+{
+  "schema_version": "1.0.0",
+  "lab_name": "ho-kube-test-lab",
+  "description": "First live validation contract for the kind-backed HO-Kube test lab.",
+  "checks": [
+    {
+      "id": "admin-whoami",
+      "viewpoint": "admin",
+      "args": ["whoami"],
+      "expected_exit_code": 0,
+      "json_equals": {
+        "session.auth_material_type": "client certificate",
+        "current_identity.confidence": "blocked",
+        "kube_context.cluster_name": "kind-ho-kube-test-lab",
+        "environment_hint.type": "self-managed-like"
+      },
+      "json_array_contains": [
+        {
+          "path": "issues",
+          "where": {
+            "scope": "whoami.identity",
+            "kind": "visibility"
+          }
+        }
+      ]
+    },
+    {
+      "id": "admin-workloads-payments",
+      "viewpoint": "admin",
+      "args": ["workloads", "--namespace", "payments"],
+      "expected_exit_code": 0,
+      "json_array_contains": [
+        {
+          "path": "workload_assets",
+          "where": {
+            "name": "storefront",
+            "namespace": "payments"
+          },
+          "equals": {
+            "kind": "Deployment",
+            "priority": "high",
+            "public_exposure": true,
+            "service_account_name": "storefront-api",
+            "service_account_power": "can change workloads"
+          },
+          "list_contains": {
+            "related_exposures": ["NodePort nodePort:30080"],
+            "visible_patch_surfaces": ["env", "service account"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "admin-service-accounts-payments",
+      "viewpoint": "admin",
+      "args": ["service-accounts", "--namespace", "payments"],
+      "expected_exit_code": 0,
+      "json_array_contains": [
+        {
+          "path": "service_accounts",
+          "where": {
+            "name": "storefront-api",
+            "namespace": "payments"
+          },
+          "equals": {
+            "power_summary": "can change workloads",
+            "priority": "medium",
+            "workload_count": 1,
+            "exposed_workload_count": 1
+          },
+          "list_contains": {
+            "related_workloads": ["payments/storefront"],
+            "exposed_workloads": ["payments/storefront"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "admin-exposure-payments",
+      "viewpoint": "admin",
+      "args": ["exposure", "--namespace", "payments"],
+      "expected_exit_code": 0,
+      "json_array_contains": [
+        {
+          "path": "exposure_assets",
+          "where": {
+            "name": "storefront",
+            "namespace": "payments"
+          },
+          "equals": {
+            "asset_type": "Service",
+            "exposure_type": "NodePort",
+            "priority": "high",
+            "public": true,
+            "attribution_status": "direct"
+          },
+          "list_contains": {
+            "external_targets": ["nodePort:30080"],
+            "related_workloads": ["payments/storefront"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "admin-privesc-payments",
+      "viewpoint": "admin",
+      "args": ["privesc", "--namespace", "payments"],
+      "expected_exit_code": 0,
+      "json_array_contains": [
+        {
+          "path": "escalation_paths",
+          "where": {
+            "id": "privesc:posture:workload:payments:storefront"
+          },
+          "equals": {
+            "path_class": "posture-only",
+            "priority": "low",
+            "operator_signal": "bookmark",
+            "outcome_power": "can change workloads"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dev-whoami",
+      "viewpoint": "dev",
+      "args": ["whoami"],
+      "expected_exit_code": 0,
+      "json_equals": {
+        "current_identity.confidence": "direct",
+        "current_identity.label": "system:serviceaccount:payments:payments-dev",
+        "session.auth_material_type": "token",
+        "session.foothold_family": "service-account token"
+      }
+    },
+    {
+      "id": "dev-service-accounts-payments",
+      "viewpoint": "dev",
+      "args": ["service-accounts", "--namespace", "payments"],
+      "expected_exit_code": 0,
+      "json_array_contains": [
+        {
+          "path": "service_accounts",
+          "where": {
+            "name": "storefront-api",
+            "namespace": "payments"
+          },
+          "equals": {
+            "priority": "low",
+            "workload_count": 0,
+            "exposed_workload_count": 0
+          }
+        },
+        {
+          "path": "issues",
+          "where": {
+            "scope": "service-accounts.workloads",
+            "kind": "collection"
+          }
+        },
+        {
+          "path": "issues",
+          "where": {
+            "scope": "service-accounts.exposure",
+            "kind": "collection"
+          }
+        },
+        {
+          "path": "issues",
+          "where": {
+            "scope": "service-accounts.rbac",
+            "kind": "collection"
+          }
+        }
+      ]
+    },
+    {
+      "id": "low-whoami",
+      "viewpoint": "low-privilege",
+      "args": ["whoami"],
+      "expected_exit_code": 0,
+      "json_equals": {
+        "current_identity.confidence": "direct",
+        "current_identity.label": "system:serviceaccount:payments:payments-support",
+        "session.auth_material_type": "token",
+        "session.foothold_family": "service-account token"
+      }
+    },
+    {
+      "id": "low-inventory-payments-blocked",
+      "viewpoint": "low-privilege",
+      "args": ["inventory", "--namespace", "payments"],
+      "expected_exit_code": 2,
+      "stderr_contains": [
+        "inventory could not collect enough orientation signal to answer honestly"
+      ]
+    }
+  ]
+}

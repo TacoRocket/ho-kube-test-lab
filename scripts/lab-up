@@ -1,0 +1,26 @@
+#!/bin/sh
+
+set -eu
+
+. "$(dirname "$0")/common.sh"
+
+"$ROOT_DIR/scripts/check-prereqs"
+
+if kind_cluster_exists; then
+  printf 'Cluster already exists: %s\n' "$CLUSTER_NAME"
+else
+  kind create cluster --name "$CLUSTER_NAME" --config "$KIND_CONFIG"
+fi
+
+ensure_kind_kubeconfig
+use_generated_kubeconfig
+
+kubectl cluster-info >/dev/null
+apply_base_manifests
+wait_for_lab_readiness
+generate_viewpoint_kubeconfigs
+
+printf 'Local kind cluster is up.\n'
+print_generated_paths
+printf 'Storefront NodePort: %s\n' "$(storefront_nodeport)"
+printf 'Next step: run ./scripts/lab-status\n'

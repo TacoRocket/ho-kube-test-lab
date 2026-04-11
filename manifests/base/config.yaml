@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: storefront-db
+  namespace: payments
+  labels:
+    app.kubernetes.io/name: storefront
+type: Opaque
+stringData:
+  DB_HOST: payments-db.internal
+  DB_USER: storefront
+  DB_PASSWORD: lab-password-do-not-reuse
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: storefront-config
+  namespace: payments
+  labels:
+    app.kubernetes.io/name: storefront
+data:
+  APP_NAME: storefront
+  SUPPORT_EMAIL: payments-support@example.local
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: storefront-api
+  namespace: payments
+  labels:
+    ho-kube.lab/identity-role: app-runtime
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: payments-dev
+  namespace: payments
+  labels:
+    ho-kube.lab/identity-role: limited-view
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: payments-support
+  namespace: payments
+  labels:
+    ho-kube.lab/identity-role: low-privilege
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ops-audit
+  namespace: ops
+  labels:
+    ho-kube.lab/identity-role: cluster-read
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: node-debugger
+  namespace: ops
+  labels:
+    ho-kube.lab/identity-role: host-touching
